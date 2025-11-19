@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Meeting BS Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="file"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .report {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+            max-height: 600px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .download-btn {
+            flex: 1;
+            background: #06A77D;
+        }
+
+        .download-btn:hover {
+            background: #058f6a;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .feature p {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Meeting BS Detector</h1>
+            <p>Transcribe meetings and detect corporate BS with brutal honesty</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('upload')">Upload Audio</button>
+                <button class="tab" onclick="switchTab('text')">Paste Transcript</button>
+                <button class="tab" onclick="switchTab('about')">About</button>
+            </div>
+
+            <!-- Upload Audio Tab -->
+            <div id="upload-tab" class="tab-content active">
+                <form id="upload-form" onsubmit="handleUpload(event)">
+                    <div class="form-group">
+                        <label for="audio-file">📁 Audio File (MP3, WAV, M4A, etc.)</label>
+                        <input type="file" id="audio-file" name="file" accept="audio/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="num-speakers">👥 Number of Speakers (optional)</label>
+                        <input type="number" id="num-speakers" name="num_speakers" min="1" max="20" placeholder="Leave blank for auto-detect">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="participant-count">👨‍💼 Total Participants (for cost calculation)</label>
+                        <input type="number" id="participant-count" name="participant_count" value="5" min="1" max="100">
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="anonymous" name="anonymous">
+                        <label for="anonymous">🕵️ Anonymous Mode (remove names)</label>
+                    </div>
+
+                    <button type="submit" class="btn">Analyze Meeting 🚀</button>
+                </form>
+            </div>
+
+            <!-- Text Transcript Tab -->
+            <div id="text-tab" class="tab-content">
+                <form id="text-form" onsubmit="handleTextAnalysis(event)">
+                    <div class="form-group">
+                        <label for="transcript-text">📝 Meeting Transcript</label>
+                        <textarea id="transcript-text" name="text" placeholder="Paste your meeting transcript here..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">⏱️ Duration (minutes, optional)</label>
+                        <input type="number" id="duration" name="duration_minutes" step="0.1" placeholder="Auto-estimated if left blank">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="participant-count-text">👨‍💼 Total Participants</label>
+                        <input type="number" id="participant-count-text" name="participant_count" value="5" min="1" max="100">
+                    </div>
+
+                    <button type="submit" class="btn">Analyze Transcript 🚀</button>
+                </form>
+            </div>
+
+            <!-- About Tab -->
+            <div id="about-tab" class="tab-content">
+                <h2>About Meeting BS Detector</h2>
+                <p style="margin: 20px 0; color: #666;">
+                    This tool uses AI to transcribe meetings and analyze them for corporate buzzwords,
+                    jargon, and overall productivity. Get brutally honest metrics about whether your
+                    meeting could've been an email.
+                </p>
+
+                <div class="feature-list">
+                    <div class="feature">
+                        <h3>🎯 Real-time Transcription</h3>
+                        <p>Uses OpenAI Whisper for accurate speech-to-text</p>
+                    </div>
+                    <div class="feature">
+                        <h3>👥 Speaker Diarization</h3>
+                        <p>Identifies who said what and analyzes contributions</p>
+                    </div>
+                    <div class="feature">
+                        <h3>🚨 BS Detection</h3>
+                        <p>Detects 200+ corporate buzzwords and jargon</p>
+                    </div>
+                    <div class="feature">
+                        <h3>📊 Smart Metrics</h3>
+                        <p>Email score, time wasted, talk-to-action ratio</p>
+                    </div>
+                    <div class="feature">
+                        <h3>📈 Speaker Analytics</h3>
+                        <p>Who talks most vs who contributes most</p>
+                    </div>
+                    <div class="feature">
+                        <h3>📄 PDF Reports</h3>
+                        <p>Export with charts and hilarious commentary</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading card">
+            <div class="spinner"></div>
+            <h3>Analyzing your meeting...</h3>
+            <p>This may take a few minutes depending on audio length</p>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="results card">
+            <h2>📊 Analysis Results</h2>
+
+            <div id="summary" class="summary"></div>
+
+            <h3 style="margin-top: 20px; margin-bottom: 10px;">📋 Full Report</h3>
+            <div id="report" class="report"></div>
+
+            <div id="download-buttons" class="download-buttons"></div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        async function handleUpload(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            form.querySelector('button').disabled = true;
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    alert('Analysis failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                form.querySelector('button').disabled = false;
+            }
+        }
+
+        async function handleTextAnalysis(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const formData = new FormData(form);
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            form.querySelector('button').disabled = true;
+
+            try {
+                const response = await fetch('/analyze-text', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    alert('Analysis failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                form.querySelector('button').disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            const summary = data.summary;
+
+            // Summary metrics
+            const summaryHTML = `
+                <div class="metric">
+                    <div class="metric-value">${summary.bs_score.toFixed(0)}</div>
+                    <div class="metric-label">BS Score</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${summary.email_score.toFixed(0)}</div>
+                    <div class="metric-label">Email Score</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">$${summary.wasted_cost.toFixed(0)}</div>
+                    <div class="metric-label">Money Wasted</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${summary.buzzwords_found}</div>
+                    <div class="metric-label">Buzzwords</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${summary.action_items}</div>
+                    <div class="metric-label">Action Items</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">${summary.duration_minutes.toFixed(1)}</div>
+                    <div class="metric-label">Minutes</div>
+                </div>
+            `;
+
+            document.getElementById('summary').innerHTML = summaryHTML;
+            document.getElementById('report').textContent = data.text_report;
+
+            // Download buttons
+            let downloadHTML = '';
+            if (data.pdf_url) {
+                downloadHTML += `<a href="${data.pdf_url}" class="btn download-btn">📄 Download PDF Report</a>`;
+            }
+            if (data.json_url) {
+                downloadHTML += `<a href="${data.json_url}" class="btn download-btn">💾 Download JSON Data</a>`;
+            }
+            document.getElementById('download-buttons').innerHTML = downloadHTML;
+
+            // Show results
+            document.getElementById('results').classList.add('show');
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
